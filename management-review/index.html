@@ -1,0 +1,291 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>連邦管理薪資試算</title>
+<style>
+:root{--ink:#172d2c;--muted:#4b6560;--paper:#f4f5ef;--line:#d4ddd4;--green:#195941;--pale:#e3eee5;--white:#fffefa;--orange:#885717}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}.top{background:#173a32;color:#fff;padding:54px 0 44px}.wrap{width:min(1280px,94%);margin:auto}.top p{color:#c9ded2;max-width:58rem;margin:8px 0 0}h1{font-size:clamp(31px,5vw,53px);line-height:1.2;margin:0;letter-spacing:-.05em}h2{font-size:22px;margin:32px 0 12px}h3{margin:0 0 8px;font-size:16px}.controls,.panel,.card,details{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:16px}.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;margin:20px 0 10px}.controls label,.inputs label{display:grid;gap:5px;font-size:13px;font-weight:650}select,input,button{font:inherit;border:1px solid #9aaea3;padding:8px;background:white;border-radius:8px;color:var(--ink);min-width:0}button{cursor:pointer;color:var(--green);font-weight:700}button:hover{background:var(--pale)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.card small,.muted{color:var(--muted)}.card b{display:block;font-size:clamp(17px,2.5vw,27px);font-variant-numeric:tabular-nums;letter-spacing:-.055em;margin:5px 0}.card strong{font-size:14px}.lead{background:var(--pale);border-color:#b3cec0}.warning{color:var(--orange)}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--white)}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 11px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{background:#e9efe7;font-size:13px}td{font-size:14px}tr:last-child td{border-bottom:0}tr.selected td{background:#e5f0e8}.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:13px 0}details{margin:12px 0}summary{cursor:pointer;font-weight:700}.sub{margin:8px 0 12px}.chart{display:grid;gap:7px}.barrow{display:grid;grid-template-columns:73px minmax(110px,1fr) 85px;align-items:center;gap:8px}.track{height:14px;border-radius:3px;background:var(--pale);overflow:hidden}.bar{background:#4a8b6a;height:100%;border-radius:3px}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sources{margin:36px 0;color:var(--muted)}a{color:var(--green)}.help{font-size:13px}.row-button{font-size:13px;padding:2px 7px}
+@media(max-width:850px){.controls,.cards,.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}@media(max-width:420px){.card{padding:11px}.wrap{width:95%}.top{padding:32px 0}.cards .lead{grid-column:1/-1}}
+
+.metric{display:inline-block;padding:5px 9px;border-radius:7px;font-weight:750}.below{background:#ffe9e1;color:#8f3020}.met{background:#def0e5;color:#155338}.unknown{background:#fff1d2;color:#74500d}
+.insights{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;margin-top:18px}.insights figure{margin:0;min-width:0}.insights figcaption{font-weight:730;margin-bottom:10px}.donut{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.donut span{background:var(--white);border-radius:50%;width:80px;height:80px;display:grid;place-items:center;font-weight:720;font-size:12px;text-align:center}.mix{display:flex;gap:14px;align-items:center}.mix ul{margin:0;padding-left:18px}.plot{width:100%;height:auto;display:block}.plot text{font:11px system-ui,sans-serif;fill:#4b6560}.axis{stroke:#d4ddd4;stroke-width:1}.actual-line,.prior-line{fill:none;stroke-width:3}.actual-line{stroke:#1a7654}.prior-line{stroke:#7b8997;stroke-dasharray:5 4}
+@media(max-width:760px){.insights{grid-template-columns:1fr}.mix{flex-wrap:wrap}}
+</style><body>
+<header class="top"><div class="wrap"><h1>連邦管理薪資試算</h1><p>用小巨蛋 2024–2026、明德 2025–2026 月報回測兩組績效。可調整三重首年情境，也能代入實際財務數字試算固定薪、獎金與分紅。</p></div></header>
+<main class="wrap">
+<div class="controls">
+<label>資料範圍<select id="scope"><option value="both">小巨蛋＋明德</option><option value="a">小巨蛋</option><option value="d">明德</option></select></label>
+<label>年度<select id="year"><option>2024</option><option>2025</option><option selected>2026</option></select></label>
+<label>檢視頻率<select id="kind"><option value="y">年</option><option value="q">季</option><option value="m">月</option></select></label>
+<label>期間<select id="period"></select></label>
+<label>資料口徑<select id="basis"><option value="modeled">全年推估（含未入表月份）</option><option value="actual">只看實際入表</option></select></label>
+<label>三重首年情境<select id="case"><option value="mid">兩院首年曲線平均</option><option value="a">比照小巨蛋首年</option><option value="d">比照明德首年</option><option value="sum">兩條首年曲線相加</option><option value="off">三重保留待補</option></select></label>
+</div>
+<p id="status" class="sub muted" aria-live="polite"></p>
+<div id="cards" class="cards" aria-live="polite"></div>
+<details id="edit"><summary>輸入正式口徑與薪資情境</summary>
+<p class="help muted">設定套用至上方所選期間。切換期間會保留各期間的輸入，但重新開啟檔案會回到預設。留空就沿用回測值或標記待補。輸入 0 會照 0 計。</p>
+<div id="inputs" class="inputs"></div>
+<button id="reset" type="button">清空此期間輸入</button>
+</details>
+<div class="insights"><figure class="panel"><figcaption>月營收與上年對照（萬元）</figcaption><div id="trend"></div></figure><figure class="panel"><figcaption>所選期間的薪資組成</figcaption><div id="mix"></div></figure></div>
+<h2>兩組績效逐項計分</h2><div id="scores"></div>
+<p id="bounds" class="muted"></p>
+<h2>固定薪、獎金與分紅</h2><div id="pay"></div>
+<h2>健康促進方案與預收款</h2><div id="health-table"></div>
+<h2>營運與同期對照</h2><div id="ops"></div>
+<div class="split"><div><h2>三重首年四種結果</h2><div id="forecast"></div></div><div><h2>三重首年月營收</h2><div id="chart" class="chart panel"></div></div></div>
+<h2>同年度所有期間</h2><p class="muted">點選期間即可查看該筆分數與明細。* 表示該期或比較基期含補估月份。月與季的獎金分別按全年獎金的 1/12 與 3/12 試算。原案的正式結算仍為年度。</p><div id="series"></div>
+<details><summary>指標解讀與校準方向</summary>
+<ul><li>年增率會受比較基期影響。可並列營收絕對金額、同期成長及預算完成程度，觀察三者的差異。</li><li>淨利率與淨利預算達成率各有分母。前者以營收為分母，後者以已核定的淨利預算為分母。零基期的營收項目顯示新增金額，可另訂新業務比較基準。</li><li>第二組取院所最低值，且總分至少 25 分才起發。可比較取最低值、合計成績以及分院設目標三種口徑的差異。</li></ul></details>
+<details><summary>使用口徑與來源</summary>
+<ul><li>本次按指定範圍把小巨蛋與明德合計視為總公司。原案的既有三院目標以目前提供的兩院資料試算。業務 KPI 的適用院所與房租範圍也需核定。</li><li>年增用同期相同月份合計。月環比、季環比及年環比分別比較上一月、上一季和上一年，未完整季度依相同相對月份比較。無基期、基期為零的年增率留空。補齊模式下，2026 年 12 月財務數字採 11 月各營運欄位推算，明德 2025 年 1 月採 2–12 月平均。實績模式保留原表的開業前 0，未結的 12 月保留缺項。</li><li>各院淨利率用營收減表列總成本再除以營收。先按月加總再算比分。房租採核定試算月租。小巨蛋 2024 年 7.2 萬，2025、2026 年 10 萬。明德 2025 年 7.2 萬，2026 年 7.5 萬。明德商品排除「貼紮／震波」及上年「貼紮」混合列。2024 小巨蛋按 1–12 月重加，排除 2023 年底遞延入表的前置期間。</li><li>教育訓練全年採成功開課 5、8、10、12 月四級。月季以成功月數除該期完整月數試算。年度三重只取首年 10–12 月。月季用所選月份的單月或月均。三重預測按 1 月開業排列，明德首年採 2025 年 2–12 月，第 12 個月以這 11 個月平均補齊。房租、商品、團課採可算院所的最低值，基期缺失仍待核定。</li><li>2025 年小巨蛋有 6 筆跨年分頁，按購買日期歸戶。明德一筆日期誤寫 2525 年，先依相鄰紀錄列 2025 年 12 月。分紅試算請填已扣 KPI 獎金、提撥前的兩院合計稅後淨利，並使用同期間預算。月季分紅供情境觀察，原案年底核給。</li></ul>
+<p class="sources"><a href="https://docs.google.com/spreadsheets/d/1-6PWMlngfBsgzOwsjyymv1Te2kq7y9YZCZ3VKE85INU/edit?gid=169069022" target="_blank" rel="noopener">小巨蛋月報</a>　<a href="https://docs.google.com/spreadsheets/d/1GngmyxPvmnltUb-9OEQXPhYZEc6zWLXp6hFruSXbrDM/edit?gid=1114808245" target="_blank" rel="noopener">明德月報</a>　<a href="https://docs.google.com/spreadsheets/d/1f9rZCp7lwy2ZmAilm2NxgeaczfY1jlHhYl_tBpVAC0k/edit?gid=1489604531" target="_blank" rel="noopener">多堂數管理系統</a>　《2027 管理薪資設計依據》，頁 1–3</p></details>
+</main>
+<script>const RAW={"a": {"2024-01": {"fields": {"rev": 13300, "cost": 127838, "profit": -114538, "rent": 73015, "rental": 0, "groups": 0, "goods": 0, "mixed": 0}, "raw": null}, "2024-02": {"fields": {"rev": 95170, "cost": 306239, "profit": -211069, "rent": 73015, "rental": 900, "groups": 0, "goods": 0, "mixed": 0}, "raw": null}, "2024-03": {"fields": {"rev": 213540, "cost": 226688, "profit": -13148, "rent": 73015, "rental": 1800, "groups": 0, "goods": 0, "mixed": 0}, "raw": null}, "2024-04": {"fields": {"rev": 262940, "cost": 261185, "profit": 1755, "rent": 73015, "rental": 2200, "groups": 8600, "goods": 1200, "mixed": 0}, "raw": null}, "2024-05": {"fields": {"rev": 381740, "cost": 345772, "profit": 35968, "rent": 73015, "rental": 2150, "groups": 12850, "goods": 520, "mixed": 0}, "raw": null}, "2024-06": {"fields": {"rev": 368620, "cost": 362674, "profit": 5946, "rent": 73015, "rental": 2200, "groups": 18150, "goods": 250, "mixed": 0}, "raw": null}, "2024-07": {"fields": {"rev": 403200, "cost": 410261, "profit": -7061, "rent": 73015, "rental": 1900, "groups": 15700, "goods": 1050, "mixed": 0}, "raw": null}, "2024-08": {"fields": {"rev": 449900, "cost": 411519, "profit": 38381, "rent": 73015, "rental": 2550, "groups": 15250, "goods": 1240, "mixed": 0}, "raw": null}, "2024-09": {"fields": {"rev": 414490, "cost": 479882, "profit": -65392, "rent": 103030, "rental": 2950, "groups": 17050, "goods": 960, "mixed": 0}, "raw": null}, "2024-10": {"fields": {"rev": 432850, "cost": 518681, "profit": -85831, "rent": 103030, "rental": 9050, "groups": 13050, "goods": 1460, "mixed": 0}, "raw": null}, "2024-11": {"fields": {"rev": 452040, "cost": 564262, "profit": -112222, "rent": 103030, "rental": 7600, "groups": 21950, "goods": 4150, "mixed": 0}, "raw": null}, "2024-12": {"fields": {"rev": 568605, "cost": 515208, "profit": 53397, "rent": 103030, "rental": 19020, "groups": 22150, "goods": 6750, "mixed": 0}, "raw": null}, "2025-01": {"fields": {"rev": 441280, "cost": 630248, "profit": -188968, "rent": 103030, "rental": 8430, "groups": 13690, "goods": 2270, "mixed": 0}, "raw": null}, "2025-02": {"fields": {"rev": 493435, "cost": 677960, "profit": -184525, "rent": 103035, "rental": 12795, "groups": 13960, "goods": 5800, "mixed": 0}, "raw": null}, "2025-03": {"fields": {"rev": 578785, "cost": 843946, "profit": -265161, "rent": 103030, "rental": 20465, "groups": 0, "goods": 2800, "mixed": 0}, "raw": null}, "2025-04": {"fields": {"rev": 657095, "cost": 659835, "profit": -2740, "rent": 103020, "rental": 37025, "groups": 13920, "goods": 3950, "mixed": 0}, "raw": null}, "2025-05": {"fields": {"rev": 591748, "cost": 652072, "profit": -60324, "rent": 103166, "rental": 23270, "groups": 7700, "goods": 5848, "mixed": 0}, "raw": null}, "2025-06": {"fields": {"rev": 673875, "cost": 830460, "profit": -156585, "rent": 103020, "rental": 31335, "groups": 14050, "goods": 4490, "mixed": 0}, "raw": null}, "2025-07": {"fields": {"rev": 647985, "cost": 699631, "profit": -51646, "rent": 103020, "rental": 16435, "groups": 3900, "goods": 2700, "mixed": 0}, "raw": null}, "2025-08": {"fields": {"rev": 848508, "cost": 817436, "profit": 31072, "rent": 105020, "rental": 20893, "groups": 3900, "goods": 5500, "mixed": 0}, "raw": null}, "2025-09": {"fields": {"rev": 843334, "cost": 737898, "profit": 105436, "rent": 105020, "rental": 15704, "groups": 7800, "goods": 4540, "mixed": 0}, "raw": null}, "2025-10": {"fields": {"rev": 832373, "cost": 747126, "profit": 85247, "rent": 105020, "rental": 25780, "groups": 1300, "goods": 4400, "mixed": 0}, "raw": null}, "2025-11": {"fields": {"rev": 825898, "cost": 759402, "profit": 66496, "rent": 105020, "rental": 25140, "groups": 4550, "goods": 3390, "mixed": 0}, "raw": null}, "2025-12": {"fields": {"rev": 814160, "cost": 724538, "profit": 89622, "rent": 106520, "rental": 24555, "groups": 2600, "goods": 2290, "mixed": 0}, "raw": null}, "2026-01": {"fields": {"rev": 907210, "cost": 824066, "profit": 83144, "rent": 106520, "rental": 29275, "groups": 2600, "goods": 5100, "mixed": 0}, "raw": null}, "2026-02": {"fields": {"rev": 682206, "cost": 698713, "profit": -16507, "rent": 106520, "rental": 29778, "groups": 2600, "goods": 1100, "mixed": 0}, "raw": null}, "2026-03": {"fields": {"rev": 918750, "cost": 793568, "profit": 125182, "rent": 74510, "rental": 36500, "groups": 4550, "goods": 2200, "mixed": 0}, "raw": null}, "2026-04": {"fields": {"rev": 1013727, "cost": 905972, "profit": 107755, "rent": 74510, "rental": 27807, "groups": 2600, "goods": 5250, "mixed": 0}, "raw": null}, "2026-05": {"fields": {"rev": 1019180, "cost": 963838.7, "profit": 55341.3, "rent": 74510, "rental": 18930, "groups": 8500, "goods": 7000, "mixed": 0}, "raw": null}, "2026-06": {"fields": {"rev": 1039745, "cost": 977805.3500000001, "profit": 61939.65, "rent": 74510, "rental": 27220, "groups": 0, "goods": 3900, "mixed": 0}, "raw": null}, "2026-07": {"fields": {"rev": 1035366, "cost": 1060586.55, "profit": -25220.55, "rent": 107510, "rental": 16945, "groups": 0, "goods": 2800, "mixed": 0}, "raw": null}, "2026-08": {"fields": {"rev": 1044585, "cost": 1116517.2, "profit": -71932.2, "rent": 108510, "rental": 27230, "groups": 0, "goods": 1000, "mixed": 0}, "raw": null}, "2026-09": {"fields": {"rev": 900258, "cost": 1017790, "profit": -117532, "rent": 108510, "rental": 23732, "groups": 17050, "goods": 1228, "mixed": 0}, "raw": null}, "2026-10": {"fields": {"rev": 884385, "cost": 1004095, "profit": -119710, "rent": 108510, "rental": 27617, "groups": 12731, "goods": 1189, "mixed": 0}, "raw": null}, "2026-11": {"fields": {"rev": 915184, "cost": 1027463, "profit": -112279, "rent": 108510, "rental": 22990, "groups": 14991, "goods": 2615, "mixed": 0}, "raw": null}, "2026-12": {"fields": null, "raw": [0, 179330, -179330]}}, "d": {"2025-01": {"fields": {"rev": 0, "cost": 0, "profit": 0, "rent": null, "rental": 0, "groups": 0, "goods": 0, "mixed": 0}, "raw": null}, "2025-02": {"fields": {"rev": 199487.5, "cost": 359871.2, "profit": -160383.7, "rent": 72000, "rental": 5207.5, "groups": 0, "goods": 8200, "mixed": 300}, "raw": null}, "2025-03": {"fields": {"rev": 331197.5, "cost": 555213.2, "profit": -224015.7, "rent": 72000, "rental": 4212.5, "groups": 0, "goods": 6100, "mixed": 300}, "raw": null}, "2025-04": {"fields": {"rev": 322705, "cost": 337755.2, "profit": -15050.2, "rent": 72000, "rental": 4445, "groups": 0, "goods": 3500, "mixed": 0}, "raw": null}, "2025-05": {"fields": {"rev": 331360, "cost": 347127.4, "profit": -15767.4, "rent": 72000, "rental": 12200, "groups": 0, "goods": 4050, "mixed": 500}, "raw": null}, "2025-06": {"fields": {"rev": 399015, "cost": 390078.6, "profit": 8936.4, "rent": 72000, "rental": 12480, "groups": 0, "goods": 2950, "mixed": 0}, "raw": null}, "2025-07": {"fields": {"rev": 458875, "cost": 461924.4, "profit": -3049.4, "rent": 72000, "rental": 6980, "groups": 0, "goods": 1150, "mixed": 0}, "raw": null}, "2025-08": {"fields": {"rev": 527892.5, "cost": 493493.4, "profit": 34399.1, "rent": 72000, "rental": 15280, "groups": 0, "goods": 300, "mixed": 300}, "raw": null}, "2025-09": {"fields": {"rev": 570677.5, "cost": 500131.4, "profit": 70546.1, "rent": 72000, "rental": 29280, "groups": 0, "goods": 2450, "mixed": 0}, "raw": null}, "2025-10": {"fields": {"rev": 566005, "cost": 517904.5, "profit": 48100.5, "rent": 72000, "rental": 18685, "groups": 0, "goods": 0, "mixed": 0}, "raw": null}, "2025-11": {"fields": {"rev": 610397.5, "cost": 570269, "profit": 40128.5, "rent": 72000, "rental": 23185, "groups": 0, "goods": 400, "mixed": 1500}, "raw": null}, "2025-12": {"fields": {"rev": 659755, "cost": 663963, "profit": -4208, "rent": 78000, "rental": 28300, "groups": 0, "goods": 600, "mixed": 0}, "raw": null}, "2026-01": {"fields": {"rev": 706600, "cost": 675685.5, "profit": 30914.5, "rent": 75000, "rental": 17085, "groups": 9750, "goods": 700, "mixed": 300}, "raw": null}, "2026-02": {"fields": {"rev": 540803, "cost": 551903, "profit": -11100, "rent": 75000, "rental": 7380, "groups": 3000, "goods": 1450, "mixed": 0}, "raw": null}, "2026-03": {"fields": {"rev": 747235, "cost": 658896.75, "profit": 88338.25, "rent": 75000, "rental": 7215, "groups": 27000, "goods": 300, "mixed": 0}, "raw": null}, "2026-04": {"fields": {"rev": 811240, "cost": 723798.4375, "profit": 87441.5625, "rent": 75000, "rental": 8370, "groups": 35250, "goods": 800, "mixed": 900}, "raw": null}, "2026-05": {"fields": {"rev": 791500, "cost": 696037.9375, "profit": 95462.0625, "rent": 75000, "rental": 8520, "groups": 41800, "goods": 0, "mixed": 0}, "raw": null}, "2026-06": {"fields": {"rev": 762742.5, "cost": 659672.1875, "profit": 103070.3125, "rent": 75000, "rental": 10640, "groups": 30750, "goods": 900, "mixed": 600}, "raw": null}, "2026-07": {"fields": {"rev": 836268, "cost": 787849.5, "profit": 48418.5, "rent": 75000, "rental": 10860, "groups": 32350, "goods": 500, "mixed": 1500}, "raw": null}, "2026-08": {"fields": {"rev": 829815, "cost": 890950, "profit": -61135, "rent": 75000, "rental": 12040, "groups": 39850, "goods": 300, "mixed": 0}, "raw": null}, "2026-09": {"fields": {"rev": 842028, "cost": 962026, "profit": -119998, "rent": 75000, "rental": 11780, "groups": 39750, "goods": 428, "mixed": 600}, "raw": null}, "2026-10": {"fields": {"rev": 890702, "cost": 890649.5, "profit": 52.5, "rent": 75000, "rental": 8800, "groups": 60000, "goods": 713, "mixed": 0}, "raw": null}, "2026-11": {"fields": {"rev": 925283, "cost": 968790, "profit": -43507, "rent": 75000, "rental": 8800, "groups": 53750, "goods": 2044, "mixed": 7200}, "raw": null}, "2026-12": {"fields": null, "raw": [0, 47250, -47250]}}};
+const PACKAGES={"a":{"2024-01":{"count":0,"people":0,"price":0,"paid":0,"noID":0,"last":null},"2024-02":{"count":1,"people":1,"price":45600,"paid":45600,"noID":0,"last":"2024-02-27"},"2024-03":{"count":0,"people":0,"price":0,"paid":0,"noID":0,"last":null},"2024-04":{"count":3,"people":3,"price":78300,"paid":78300,"noID":0,"last":"2024-04-18"},"2024-05":{"count":5,"people":5,"price":125100,"paid":125100,"noID":0,"last":"2024-05-29"},"2024-06":{"count":2,"people":2,"price":78300,"paid":78300,"noID":0,"last":"2024-06-30"},"2024-07":{"count":4,"people":4,"price":82500,"paid":82500,"noID":0,"last":"2024-07-20"},"2024-08":{"count":8,"people":8,"price":109600,"paid":109600,"noID":0,"last":"2024-08-24"},"2024-09":{"count":0,"people":0,"price":0,"paid":0,"noID":0,"last":null},"2024-10":{"count":6,"people":6,"price":189000,"paid":189000,"noID":0,"last":"2024-10-30"},"2024-11":{"count":3,"people":3,"price":93210,"paid":93210,"noID":0,"last":"2024-11-30"},"2024-12":{"count":10,"people":10,"price":428800,"paid":387850,"noID":0,"last":"2024-12-30"},"2025-01":{"count":5,"people":5,"price":185100,"paid":185100,"noID":0,"last":"2025-01-27"},"2025-02":{"count":16,"people":15,"price":248440,"paid":248440,"noID":0,"last":"2025-02-27"},"2025-03":{"count":7,"people":7,"price":137750,"paid":137750,"noID":0,"last":"2025-03-31"},"2025-04":{"count":7,"people":7,"price":268750,"paid":268750,"noID":0,"last":"2025-04-27"},"2025-05":{"count":11,"people":10,"price":488800,"paid":488800,"noID":0,"last":"2025-05-29"},"2025-06":{"count":12,"people":12,"price":310350,"paid":310350,"noID":0,"last":"2025-06-28"},"2025-07":{"count":10,"people":10,"price":278250,"paid":278250,"noID":0,"last":"2025-07-29"},"2025-08":{"count":27,"people":27,"price":795200,"paid":795200,"noID":0,"last":"2025-08-31"},"2025-09":{"count":24,"people":23,"price":836220,"paid":816220,"noID":1,"last":"2025-09-30"},"2025-10":{"count":16,"people":16,"price":635850,"paid":635850,"noID":0,"last":"2025-10-29"},"2025-11":{"count":15,"people":15,"price":455225,"paid":435225,"noID":0,"last":"2025-11-30"},"2025-12":{"count":28,"people":26,"price":1074550,"paid":1042550,"noID":0,"last":"2025-12-30"},"2026-01":{"count":21,"people":20,"price":511250,"paid":511250,"noID":0,"last":"2026-01-29"},"2026-02":{"count":10,"people":9,"price":173050,"paid":173050,"noID":0,"last":"2026-02-21"},"2026-03":{"count":20,"people":18,"price":378257,"paid":361557,"noID":0,"last":"2026-03-31"},"2026-04":{"count":18,"people":16,"price":529500,"paid":529500,"noID":0,"last":"2026-04-29"},"2026-05":{"count":17,"people":16,"price":589200,"paid":545200,"noID":0,"last":"2026-05-30"},"2026-06":{"count":20,"people":19,"price":581350,"paid":563350,"noID":0,"last":"2026-06-30"},"2026-07":{"count":16,"people":14,"price":346600,"paid":320100,"noID":0,"last":"2026-07-31"},"2026-08":{"count":16,"people":16,"price":371897,"paid":386725,"noID":0,"last":"2026-08-31"},"2026-09":{"count":6,"people":6,"price":103674,"paid":86100,"noID":0,"last":"2026-09-26"},"2026-10":{"count":7,"people":7,"price":185725,"paid":195000,"noID":0,"last":"2026-10-25"},"2026-11":{"count":8,"people":8,"price":141049,"paid":148100,"noID":0,"last":"2026-11-28"},"2026-12":{"count":8,"people":8,"price":207999,"paid":218400,"noID":0,"last":"2026-12-23"}},"d":{"2026-01":{"count":11,"people":11,"price":432250,"paid":398250,"noID":0,"last":"2026-01-30"},"2026-02":{"count":5,"people":4,"price":186750,"paid":186750,"noID":1,"last":"2026-02-24"},"2026-03":{"count":10,"people":10,"price":330500,"paid":330500,"noID":0,"last":"2026-03-30"},"2026-04":{"count":10,"people":10,"price":293800,"paid":293800,"noID":0,"last":"2026-04-24"},"2026-05":{"count":18,"people":17,"price":551500,"paid":551500,"noID":0,"last":"2026-05-30"},"2026-06":{"count":12,"people":12,"price":303400,"paid":303400,"noID":0,"last":"2026-06-26"},"2026-07":{"count":15,"people":15,"price":391100,"paid":391100,"noID":0,"last":"2026-07-26"},"2026-08":{"count":7,"people":6,"price":261686,"paid":263400,"noID":0,"last":"2026-08-31"},"2026-09":{"count":7,"people":7,"price":160864,"paid":163640,"noID":0,"last":"2026-09-29"},"2026-10":{"count":16,"people":14,"price":305344,"paid":316060,"noID":0,"last":"2026-10-30"},"2026-11":{"count":13,"people":12,"price":323401,"paid":300290,"noID":0,"last":"2026-11-30"},"2026-12":{"count":24,"people":23,"price":596588,"paid":495260,"noID":0,"last":"2026-12-29"},"2025-01":{"count":3,"people":3,"price":66600,"paid":66600,"noID":0,"last":"2025-01-25"},"2025-02":{"count":14,"people":13,"price":360225,"paid":360225,"noID":1,"last":"2025-02-28"},"2025-03":{"count":6,"people":5,"price":174000,"paid":174000,"noID":1,"last":"2025-03-30"},"2025-04":{"count":2,"people":1,"price":43200,"paid":43200,"noID":1,"last":"2025-04-27"},"2025-05":{"count":5,"people":5,"price":95000,"paid":95000,"noID":0,"last":"2025-05-27"},"2025-06":{"count":7,"people":5,"price":133850,"paid":133850,"noID":2,"last":"2025-06-24"},"2025-07":{"count":6,"people":6,"price":176350,"paid":176350,"noID":0,"last":"2025-07-29"},"2025-08":{"count":12,"people":11,"price":315000,"paid":291000,"noID":1,"last":"2025-08-30"},"2025-09":{"count":17,"people":13,"price":406625,"paid":406625,"noID":3,"last":"2025-09-29"},"2025-10":{"count":11,"people":10,"price":347750,"paid":347750,"noID":0,"last":"2025-10-28"},"2025-11":{"count":13,"people":12,"price":334700,"paid":302700,"noID":1,"last":"2025-11-30"},"2025-12":{"count":19,"people":18,"price":525900,"paid":490900,"noID":1,"last":"2025-12-31"}}}
+;
+const branches={a:'小巨蛋',d:'明德'};
+const scopes={both:['a','d'],a:['a'],d:['d']};
+const labels=['既有院所營收年增','既有院所淨利率','三重合計月均營收','總公司稅前淨利達成','場租房租覆蓋','商品營收年增','團課營收年增','教育訓練完成','健康促進方案年增'];
+const tiers=[[5,10,15,20],[3,5,7,9],[420000,510000,570000,600000],[80,100,115,130],[40,60,80,100],[5,10,15,20],[5,10,15,20],[40,60,80,100],[5,10,15,20]];
+const weights=[25,25,25,25,20,20,20,20,20];
+const sum=a=>a.reduce((n,v)=>n+v,0);
+const ratio=(a,b)=>a==null||b==null||b<=0?null:a/b*100;
+const yoy=(a,b)=>{const r=ratio(a,b);return r==null?null:r-100};
+const valid=x=>Number.isFinite(x);
+const min=a=>a.some(valid)?Math.min(...a.filter(valid)):null;
+const mk=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const periods=(y,kind)=>Array.from({length:kind==='m'?12:kind==='q'?4:1},(_,i)=>{
+ const n=kind==='m'?1:kind==='q'?3:12;
+ return {y,kind,i,label:kind==='m'?mk(y,i+1):kind==='q'?y+' Q'+(i+1):String(y),months:Array.from({length:n},(_,j)=>i*n+j+1)};
+});
+const fields=(data,b,y,m)=>data[b]?.[mk(y,m)]?.fields??null;
+const rentByYear=(b,y)=>b==='d'?(y===2025?72000:75000):(y===2024?72000:100000);
+function packageStats(data,b,p){
+ const read=(y,months)=>{
+  const rows=months.map(m=>data?.[b]?.[mk(y,m)]).filter(Boolean);
+  if(!rows.length)return null;
+  return Object.fromEntries(['price','paid','count','people','noID'].map(k=>[k,sum(rows.map(r=>r[k]))]));
+ };
+ const before=p.i?periods(p.y,p.kind)[p.i-1]:periods(p.y-1,p.kind).at(-1);
+ const cur=read(p.y,p.months), prev=read(p.y-1,p.months), seq=read(before.y,before.months);
+ return {cur,prev,seq,yoy:yoy(cur?.price,prev?.price),change:yoy(cur?.price,seq?.price)};
+}
+function agg(data,b,y,ms){
+ const cells=ms.map(m=>fields(data,b,y,m)).filter(Boolean);
+ const total={n:cells.length};
+ for(const key of ['rev','cost','profit','rent','rental','groups','goods','mixed']){
+  const values=cells.map(x=>x[key]).filter(valid);
+  total[key]=values.length?sum(values):null;
+ }
+ const rentMonths=cells.length-(b==='d'&&y===2025&&ms.includes(1)&&!data.d['2025-01'].estimated?1:0);
+ if(cells.length)total.rent=rentMonths*rentByYear(b,y);
+ total.margin=ratio(total.profit,total.rev);
+ total.cover=ratio(total.rental,total.rent);
+ return total;
+}
+function paired(data,bs,p,prevYear,prevMonths,key){
+ const items=[];
+ for(let i=0;i<p.months.length;i++){
+  const m=p.months[i],pm=prevMonths[i];
+  if(pm==null)continue;
+  const cur=bs.map(b=>fields(data,b,p.y,m)?.[key]);
+  const prev=bs.map(b=>fields(data,b,prevYear,pm)?.[key]);
+  if(cur.every(valid)&&prev.every(valid))items.push([sum(cur),sum(prev),m]);
+ }
+ return {value:items.length?yoy(sum(items.map(x=>x[0])),sum(items.map(x=>x[1]))):null,n:items.length,months:items.map(x=>x[2]),cur:items.length?sum(items.map(x=>x[0])):null,prev:items.length?sum(items.map(x=>x[1])):null};
+}
+function stats(data,bs,p){
+ const allMonths=p.months.filter(m=>bs.every(b=>fields(data,b,p.y,m)));
+ const sub=bs.map(b=>{
+  const totals=agg(data,b,p.y,p.months);
+  const changes=Object.fromEntries(['goods','groups','rental','rev'].map(k=>[k,paired(data,[b],p,p.y-1,p.months,k)]));
+  return {b,totals,changes};
+ });
+ const current={n:allMonths.length};
+ for(const k of ['rev','cost','profit','rental','goods','groups']){
+  current[k]=allMonths.length?sum(bs.map(b=>agg(data,b,p.y,allMonths)[k])):null;
+ }
+ current.margin=ratio(current.profit,current.rev);
+ current.avg=current.n?current.rev/current.n:null;
+ const list=periods(p.y,p.kind);
+ const before=p.i?list[p.i-1]:periods(p.y-1,p.kind).at(-1);
+ return {allMonths,current,sub,annual:paired(data,bs,p,p.y-1,p.months,'rev'),seq:paired(data,bs,p,before.y,before.months,'rev')};
+}
+function periodModel(data){
+ const modeled={a:{...data.a},d:{...data.d}};
+ for(const b of Object.keys(modeled)){
+  modeled[b]['2026-12']={fields:{...data[b]['2026-11'].fields},estimated:'沿用 2026 年 11 月'};
+ }
+ modeled.d['2025-01']={fields:firstMingdeAverage(data),estimated:'明德開業後 11 個月平均'};
+ return modeled;
+}
+function firstMingdeAverage(data){
+ const samples=periods(2025,'m').slice(1).map(v=>fields(data,'d',2025,v.i+1)).filter(Boolean);
+ return Object.fromEntries(Object.keys(samples[0]).map(k=>{
+  const observed=samples.map(x=>x[k]).filter(valid);
+  return [k,observed.length?sum(observed)/observed.length:null];
+ }));
+}
+function forecast(data,p,mode,factor=1){
+ if(mode==='off')return null;
+ const a=periods(2024,'m').map(v=>fields(data,'a',2024,v.i+1));
+ const d=periods(2025,'m').map(v=>v.i===11?firstMingdeAverage(data):fields(data,'d',2025,v.i+2));
+ const months=p.kind==='y'?[10,11,12]:p.months;
+ const rows=months.map(m=>{
+  const x=a[m-1],y=d[m-1];if(!x||!y)return null;
+  const weights={a:[1,0],d:[0,1],mid:[.5,.5],sum:[1,1]}[mode];
+  return {m,...Object.fromEntries(['rev','cost','profit'].map(k=>[k,(x[k]*weights[0]+y[k]*weights[1])*factor]))};
+ }).filter(Boolean);
+ return rows.length?{rows,rev:sum(rows.map(x=>x.rev)),profit:sum(rows.map(x=>x.profit)),avg:sum(rows.map(x=>x.rev))/rows.length}:null;
+}
+function grade(v,i,p){
+ if(!valid(v))return null;
+ const ts=i===7&&p.kind==='y'?[5,8,10,12]:tiers[i];
+ return ts.filter(x=>v>=x-1e-9).length;
+}
+const points=(v,i,p)=>{const g=grade(v,i,p);return g==null?null:g*weights[i]/4};
+const bonusMonths=s=>s>=90?1:s>=75?.75:s>=50?.5:s>=25?.25:0;
+function score(data,scope,p,opt={}){
+ const s=stats(data,scopes[scope],p);
+ const f=forecast(data,p,opt.case??'off',opt.factor??1);
+ const preActual=opt.preActual??stats(data,scopes.both,p).current.profit;
+ const packages=scopes[scope].map(b=>({b,...packageStats(opt.packages,b,p)}));
+ const value=(provided,fallback)=>valid(provided)?provided:fallback;
+ const vals=[
+  value(opt.growth,s.annual.value),value(opt.margin,s.current.margin),
+  value(opt.sanchong,f?.avg),ratio(preActual,opt.preBudget),
+  value(opt.rent,min(s.sub.map(x=>x.totals.cover))),
+  value(opt.goods,min(s.sub.map(x=>x.changes.goods.value))),
+  value(opt.groups,min(s.sub.map(x=>x.changes.groups.value))),
+  p.kind==='y'?(opt.edu??null):(valid(opt.edu)?ratio(opt.edu,p.months.length):null),
+  value(opt.health,min(packages.map(b=>b.yoy)))
+ ];
+ const pts=vals.map((v,i)=>points(v,i,p));
+ const group=(start,end)=>{
+  const section=pts.slice(start,end), items=section.filter(valid);
+  const low=sum(items),upper=low+sum(section.map((v,j)=>v==null?weights[start+j]:0));
+  return {low,upper,known:items.length,total:section.length,bonus:bonusMonths(low),bonusMax:bonusMonths(upper)};
+ };
+ const g1=group(0,4),g2=group(4,9);
+ const base=opt.base??50000;
+ const months=p.months.length, periodFactor=months/12;
+ const fixed=base*months,k1=base*g1.bonus*periodFactor,k2=base*g2.bonus*periodFactor;
+ const taxRate=ratio(opt.taxActual,opt.taxBudget);
+ const allocation=valid(opt.taxActual)&&opt.taxActual<=0?0:taxRate==null?null:taxRate>=130?.03:taxRate>=100?.02:taxRate>=80?.01:0;
+ const pool=allocation==null?null:(allocation===0?0:opt.taxActual*allocation);
+ const dividend=pool==null?null:pool*5/14;
+ return {s,f,vals,pts,g1,g2,base,preActual,packages,months,periodFactor,fixed,k1,k2,periodPay:fixed+k1+k2+(dividend??0),
+  periodHigh:fixed+base*(g1.bonusMax+g2.bonusMax)*periodFactor,annual:base*(12+g1.bonus+g2.bonus)+(p.kind==='y'?(dividend??0):0),
+  taxRate,allocation,pool,dividend};
+}
+if(typeof module!=='undefined')module.exports={packageStats,periodModel,branches,scopes,labels,tiers,weights,periods,agg,stats,forecast,grade,score,bonusMonths};
+
+const MODELED=periodModel(RAW);
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const money=v=>valid(v)?Math.round(v).toLocaleString('en-US'):'待補';
+const pct=v=>valid(v)?v.toFixed(2)+'%':'—';
+const point=v=>valid(v)?String(v):'待補';
+const options=[['base','底薪／月（預設 50,000）'],['factor','三重營收與成本規模倍數（預設 1）'],['growth','正式既有三院營收年增 %'],['margin','正式既有三院淨利率 %'],['sanchong','三重兩院實際月均營收'],['preActual','覆寫兩院合計稅前淨利'],['preBudget','總公司稅前淨利預算'],['rent','適用院所最低場租覆蓋 %'],['goods','適用院所最低商品年增 %'],['groups','適用院所最低團課年增 %'],['edu','當期成功開課月數'],['health','適用院所最低健康促進年增 %'],['taxActual','總公司稅後淨利實際'],['taxBudget','總公司稅後淨利預算']];
+const nonnegative=new Set(['base','factor','sanchong','edu','preBudget','taxBudget']);
+el('inputs').innerHTML=options.map(([key,label])=>'<label>'+label+'<input autocomplete="off" type="number" step="'+(key==='edu'?'1':'any')+'" '+(nonnegative.has(key)?'min="0" ':'')+'id="in-'+key+'"></label>').join('');
+const settings=new Map();
+const chosen=()=>periods(+el('year').value,el('kind').value)[+el('period').value]??periods(+el('year').value,el('kind').value)[0];
+const stateKey=p=>el('scope').value+'/'+el('basis').value+'/'+p.label+'/'+p.kind;
+function getOptions(p){
+ return {packages:PACKAGES,case:el('case').value,...(settings.get(stateKey(p))??{})};
+}
+function loadInputs(){
+ const p=chosen(), cfg=getOptions(p);
+ for(const [key] of options){const input=el('in-'+key);input.value=cfg[key]??'';if(key==='edu')input.max=p.months.length;}
+}
+function periodsMenu(){
+ el('period').innerHTML=periods(+el('year').value,el('kind').value).map(p=>'<option value="'+p.i+'">'+p.label+'</option>').join('');
+}
+function table(head,rows){
+ return '<div class="tablebox"><table><thead><tr>'+head.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>i?'<td>'+x+'</td>':'<th scope="row">'+x+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function makeForecast(p,o){return ['a','d','mid','sum'].map(k=>[k,forecast(RAW,{...p,kind:'m',months:Array.from({length:12},(_,i)=>i+1)},k,o.factor??1),forecast(RAW,{...p,kind:'y'},k,o.factor??1)]);}
+const caseNames={a:'小巨蛋首年',d:'明德首年',mid:'首年曲線平均',sum:'兩條曲線相加',off:'三重待補'};
+function render(){
+ const scope=el('scope').value,p=chosen(),o=getOptions(p),data=el('basis').value==='actual'?RAW:MODELED,z=score(data,scope,p,o),s=z.s;
+ const observed=stats(RAW,scopes[scope],p).current.n;
+ const est=(data===MODELED&&p.y===2026&&p.months.includes(12)?'，財務資料的 12 月以 11 月金額推估':'')+(data===MODELED&&scope!=='a'&&(p.y===2025||p.y===2026)&&p.months.includes(1)?'，明德的 2025 年 1 月比較基期以 2–12 月平均金額估算':'');
+ el('status').textContent=p.label+'　採用 '+s.current.n+'／'+p.months.length+' 月（實際入表 '+observed+' 月'+est+'）　同期比較 '+s.annual.n+' 月　'+(p.kind==='y'?'年度回測':'月季沿用原案評分，獎金按期間比例換算');
+ const card=(t,v,cap,c='')=>'<div class="card '+c+'"><small>'+t+'</small><b>'+v+'</b><strong>'+cap+'</strong></div>';
+ el('cards').innerHTML=[
+ card('期間固定薪資',money(z.fixed),'每月 '+money(z.base)),
+ card('績效第一部分',point(z.g1.low)+' 分','獎金 '+money(z.k1)),
+ card('績效第二部分',point(z.g2.low)+' 分','獎金 '+money(z.k2)),
+ card('管理職分紅',money(z.dividend),z.allocation==null?'稅後基礎待補':'提撥率 '+pct(z.allocation*100)),
+ card('期間管理薪資合計',money(z.periodPay),'月均 '+money(z.periodPay/z.months)+(z.dividend==null?'（分紅待補）':''),'lead')].join('');
+ const drawSeries=year=>periods(year,'m').map(v=>stats(data,scopes[scope],v).current.rev);
+ const curr=drawSeries(p.y),prev=drawSeries(p.y-1);
+ const peakRevenue=Math.max(1,...curr.filter(valid),...prev.filter(valid));
+ const maxUnits=Math.max(10,Math.ceil(peakRevenue/100000)*10);
+ const line=(values,cls)=>values.map((v,i)=>valid(v)?'<circle cx="'+(49+41*i)+'" cy="'+(134-v/10000/maxUnits*106)+'" r="3" fill="'+(cls==='actual-line'?'#1a7654':'#7b8997')+'"><title>'+p.y+' 年第 '+(i+1)+' 月 '+money(v)+' 元</title></circle>':'').join('')+values.map((v,i)=>i&&valid(v)&&valid(values[i-1])?'<line class="'+cls+'" x1="'+(49+41*(i-1))+'" y1="'+(134-values[i-1]/10000/maxUnits*106)+'" x2="'+(49+41*i)+'" y2="'+(134-v/10000/maxUnits*106)+'"/>':'').join('');
+ el('trend').innerHTML='<svg class="plot" viewBox="0 0 530 164" role="img" aria-label="每月營收與上一年營收折線圖">'+[0,.5,1].map(k=>'<line class="axis" x1="45" x2="505" y1="'+(134-106*k)+'" y2="'+(134-106*k)+'"/><text x="9" y="'+(138-106*k)+'">'+Math.round(maxUnits*k)+'</text>').join('')+line(prev,'prior-line')+line(curr,'actual-line')+curr.map((_,i)=>'<text x="'+(45+41*i)+'" y="153">'+(i+1)+'</text>').join('')+'</svg><p class="help muted">綠線為 '+p.y+' 年，灰色虛線為 '+(p.y-1)+' 年。缺資料的月份留空。</p>';
+ const fixedShare=z.periodPay?100*z.fixed/z.periodPay:100;
+ const bonusShare=z.periodPay?100*(z.fixed+z.k1+z.k2)/z.periodPay:100;
+ el('mix').innerHTML='<div class="mix"><div class="donut" role="img" aria-label="固定薪資、績效獎金與已輸入分紅的金額占比" style="background:conic-gradient(#24694f 0% '+fixedShare+'%,#b98338 '+fixedShare+'% '+bonusShare+'%,#6585a3 '+bonusShare+'% 100%)"><span>'+money(z.periodPay)+' 元</span></div><ul><li>固定薪資 '+money(z.fixed)+' 元</li><li>績效獎金 '+money(z.k1+z.k2)+' 元</li><li>管理職分紅 '+money(z.dividend)+(z.dividend==null?'':' 元')+'</li></ul></div>';
+ const zeroBase=(base,current)=>base===0&&valid(current)&&current>0?'從 0 元增加至 '+money(current)+' 元，沒有可計算的成長百分比':'';
+ const zeroNotes={
+ 0:zeroBase(s.annual.prev,s.annual.cur),
+ 5:s.sub.map(b=>zeroBase(b.changes.goods.prev,b.changes.goods.cur)&&branches[b.b]+'：'+zeroBase(b.changes.goods.prev,b.changes.goods.cur)).filter(Boolean).join('；'),
+ 6:s.sub.map(b=>zeroBase(b.changes.groups.prev,b.changes.groups.cur)&&branches[b.b]+'：'+zeroBase(b.changes.groups.prev,b.changes.groups.cur)).filter(Boolean).join('；'),
+ 8:z.packages.map(b=>zeroBase(b.prev?.price,b.cur?.price)&&branches[b.b]+'：'+zeroBase(b.prev?.price,b.cur?.price)).filter(Boolean).join('；')
+ };
+ const desc=[
+  valid(o.growth)?'使用輸入的三院數字':'所選院所同期，'+s.annual.n+' 個可比月',
+  valid(o.margin)?'使用輸入的三院數字':'所選院所淨利合計 ÷ 營收合計',
+  valid(o.sanchong)?'使用輸入的實際月均':(z.f?caseNames[o.case]+'推估':'待補'),
+  '兩院稅前淨利 '+money(z.preActual)+' ÷ 預算','適用院所的最低值，本表依可算資料',
+  '取最低值，基期缺值待核定','取最低值，基期為零待核定',
+  p.kind==='y'?'全年成功開課月數':'成功開課月數 ÷ 所選期間月數',valid(o.health)?'使用輸入的年增率':'多堂數購買月份的未稅方案總額，取院所最低年增'];
+ el('scores').innerHTML=table(['指標','權重','第一至四級門檻','績效數值','級別','分數','採用資料'],labels.map((label,i)=>{
+  const m=i===2?money:i===7&&p.kind==='y'?v=>valid(v)?v+' 月':'—':pct;
+  const t=(i===7&&p.kind==='y'?[5,8,10,12]:tiers[i]).map(m).join(' ／ ');
+  const g=grade(z.vals[i],i,p);
+  const state=g==null?'unknown':g===0?'below':'met';
+  const missing=zeroNotes[i]?'零基期':i===3&&z.preActual===0?'0%（預算待核定）':'尚缺資料';
+  const status=g==null?(zeroNotes[i]?'新增／待訂基準':'待確認'):g===0?'未達第一級':g+' 級';
+  return [(i<4?'一．':'二．')+label,weights[i]+'%',t,'<span class="metric '+state+'">'+(g==null?missing:m(z.vals[i])+(i===2?' 元':''))+'</span>',status,point(z.pts[i]),desc[i]+(zeroNotes[i]?'。'+zeroNotes[i]:'')];
+ }));
+ el('bounds').textContent='依表內數據及已輸入情境，先把待補項目代 0，兩組得 '+z.g1.low+'、'+z.g2.low+' 分。若只將待補項目改為滿分，變為 '+z.g1.upper+'、'+z.g2.upper+' 分，該期間固定薪加獎金的上緣為 '+money(z.periodHigh)+' 元。院所資料範圍變更時，已計分項目也可能變動。';
+ el('pay').innerHTML=table(['項目','規則／金額'],[
+ ['固定月薪',money(z.base)+' 元'],['期間固定薪資',money(z.base)+' × '+z.months+' 個月 ＝ '+money(z.fixed)+' 元'],
+ ['第一部分獎金',z.g1.bonus+' 個月 × '+money(z.base)+' × '+z.months+'/12 ＝ '+money(z.k1)+' 元'],
+ ['第二部分獎金',z.g2.bonus+' 個月 × '+money(z.base)+' × '+z.months+'/12 ＝ '+money(z.k2)+' 元'],
+ ['兩院合計稅前淨利（總公司試算）',money(z.preActual)+' 元'],['稅前預算',money(o.preBudget)+' 元'],
+ ['分紅達成率／提撥率',pct(z.taxRate)+' ／ '+(z.allocation==null?'待補':pct(z.allocation*100))],
+ ['管理部提撥總額',money(z.pool)],
+ ['管理職分紅試算份額（5/14）',money(z.dividend)],
+ ['期間管理薪資合計',money(z.periodPay)+' 元'+(z.dividend==null?'，分紅待補':'，含輸入分紅')],
+ ['獎金月數對照','25／50／75／90 分 → 0.25／0.5／0.75／1 個月']]);
+ el('health-table').innerHTML=table(['院所','購買方案筆數','有客編去重人數¹','未稅方案總額','已繳總額²','上年同期','年增','環比'],z.packages.map(x=>[branches[x.b],money(x.cur?.count),money(x.cur?.people),money(x.cur?.price),money(x.cur?.paid),money(x.prev?.price),pct(x.yoy),pct(x.change)]))+'<p class="help muted">¹ 季、年人數為各月已知客編去重人數合計。缺客編仍計方案筆數與金額。² 累計已繳按購買月份歸戶。健康 KPI 用未稅方案總額，待核對退款。2026 年 12 月有實際方案購買紀錄，沿用實際資料。</p>';
+ const branchRows=s.sub.map(x=>[branches[x.b],x.totals.n,money(x.totals.rev),pct(x.changes.rev.value),money(x.totals.cost),money(x.totals.profit),pct(x.totals.margin),money(x.totals.rental),money(x.totals.rent),pct(x.totals.cover),money(x.totals.goods),pct(x.changes.goods.value),money(x.totals.groups),pct(x.changes.groups.value)]);
+ if(scope==='both')branchRows.push(['兩院合計',s.current.n,money(s.current.rev),pct(s.annual.value),money(s.current.cost),money(s.current.profit),pct(s.current.margin),money(s.current.rental),'—','—',money(s.current.goods),'—',money(s.current.groups),'—']);
+ el('ops').innerHTML='<p class="muted">平均月營收 '+money(s.current.avg)+' 元。同期比較 '+money(s.annual.prev)+' → '+money(s.annual.cur)+' 元。與前一'+({m:'月',q:'季',y:'年'}[p.kind])+'比較 '+pct(s.seq.value)+'。</p>'+table(['院所','入表月','營收','營收年增','成本','淨利','淨利率','場租','租金','覆蓋率','商品','商品年增','團課','團課年增'],branchRows);
+ const fs=makeForecast(p,o);
+ el('forecast').innerHTML=table(['三重兩院情境','首年營收','首年淨利','Q4 月均','分數'],fs.map(([k,a,b])=>[caseNames[k],money(a.rev),money(a.profit),money(b.avg),points(b.avg,2,p)]))+'<p class="help muted">首年淨利沿用參考院所成本率與開業曲線，供壓力測試。兩條曲線相加假設中醫、物治各自達到一條首年曲線。</p>';
+ const f=fs.find(row=>row[0]===o.case)?.[1];
+ const peak=f?Math.max(...f.rows.map(x=>x.rev),1):1;
+ el('chart').innerHTML=f?f.rows.map(x=>'<div class="barrow"><span>第 '+x.m+' 月</span><div class="track"><div class="bar" style="width:'+x.rev/peak*100+'%"></div></div><span>'+money(x.rev)+'</span></div>').join(''):'<p class="muted">選擇三重情境後顯示。</p>';
+ el('series').innerHTML=table(['期間','入表月','營收','年增','環比','淨利率','第一部分','第二部分','期間獎金','期間薪資合計'],periods(p.y,p.kind).map(q=>{
+  const x=score(data,scope,q,getOptions(q));
+  const estimated=data===MODELED&&((q.y===2026&&q.months.includes(12))||(scope!=='a'&&(q.y===2025||q.y===2026)&&q.months.includes(1)));
+  return ['<button type="button" class="row-button" data-period="'+q.i+'">'+q.label+(estimated?' *':'')+'</button>',x.s.current.n,money(x.s.current.rev),pct(x.s.annual.value),pct(x.s.seq.value),pct(x.s.current.margin),x.g1.known?x.g1.low+' 分':'待補',x.g2.known?x.g2.low+' 分':'待補',money(x.k1+x.k2),money(x.periodPay)];
+ }));
+ const row=el('series').querySelector('[data-period="'+p.i+'"]')?.closest('tr');if(row)row.classList.add('selected');
+}
+['scope','year','kind','period','case','basis'].forEach(key=>el(key).addEventListener('change',()=>{if(key==='year'||key==='kind')periodsMenu();loadInputs();render();}));
+el('inputs').addEventListener('input',event=>{
+ const p=chosen(),key=event.target.id.slice(3),curr={...settings.get(stateKey(p))};
+ if(!event.target.checkValidity()){if(event.target.value)event.target.reportValidity();delete curr[key];}
+ else if(event.target.value==='')delete curr[key];else curr[key]=Number(event.target.value);
+ settings.set(stateKey(p),curr);render();
+});
+el('reset').onclick=()=>{settings.delete(stateKey(chosen()));loadInputs();render();};
+el('series').addEventListener('click',e=>{const t=e.target.closest('[data-period]');if(t){el('period').value=t.dataset.period;loadInputs();render();el('status').scrollIntoView({block:'nearest'});}});
+periodsMenu();loadInputs();render();
+</script></body></html>
